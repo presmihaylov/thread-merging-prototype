@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plain - Mark as Duplicate Prototype</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Faker/3.1.0/faker.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --plain-blue: #3b82f6;
+            --plain-blue-light: #eff6ff;
+            --plain-yellow: #fbbf24;
+            --plain-yellow-light: #fef3c7;
+            --plain-green: #10b981;
+            --plain-green-light: #d1fae5;
+            --plain-gray-50: #f9fafb;
+            --plain-gray-100: #f3f4f6;
+            --plain-gray-200: #e5e7eb;
+            --plain-gray-300: #d1d5db;
+            --plain-gray-400: #9ca3af;
+            --plain-gray-500: #6b7280;
+            --plain-gray-600: #4b5563;
+            --plain-gray-700: #374151;
+            --plain-gray-800: #1f2937;
+            --plain-gray-900: #111827;
+            --slack-purple: #4a154b;
+            --slack-purple-dark: #350d36;
+            --slack-hover: #350d36;
+            --slack-active: #1164a3;
+            --slack-green: #2eb67d;
+            --slack-sidebar: #3f0e40;
+            --slack-message-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--plain-gray-100);
+            color: var(--plain-gray-800);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1.75fr 1fr;
+            height: calc(100vh - 48px);
+        }
+
+        /* Header styles */
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--plain-gray-200);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+        }
+
+        .panel-header h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--plain-gray-700);
+        }
+
+        .logo {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        /* Plain Panel */
+        .plain-panel {
+            background: var(--plain-gray-50);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--plain-gray-200);
+        }
+
+        .plain-content {
+            display: grid;
+            grid-template-columns: 280px 1fr 300px;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Queue */
+        .queue {
+            background: white;
+            border-right: 1px solid var(--plain-gray-200);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .queue-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--plain-gray-200);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--plain-gray-600);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .queue-count {
+            background: var(--plain-gray-100);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: var(--plain-gray-500);
+        }
+
+        .queue-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .queue-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--plain-gray-100);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .queue-item:hover {
+            background: var(--plain-gray-50);
+        }
+
+        .queue-item.selected {
+            background: var(--plain-blue-light);
+            border-left: 3px solid var(--plain-blue);
+        }
+
+        .queue-item.ignored {
+            opacity: 0.5;
+        }
+
+        .queue-item-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .queue-avatar {
+            width: 28px;
+            height: 28px;
+            background: var(--plain-green);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .queue-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--plain-gray-800);
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .queue-id {
+            font-size: 11px;
+            color: var(--plain-gray-400);
+        }
+
+        .queue-preview {
+            font-size: 12px;
+            color: var(--plain-gray-500);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 8px;
+        }
+
+        .queue-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .status-badge.needs-response {
+            background: var(--plain-yellow-light);
+            color: #92400e;
+        }
+
+        .status-badge.ignored {
+            background: var(--plain-gray-200);
+            color: var(--plain-gray-600);
+        }
+
+        .status-badge.done {
+            background: var(--plain-green-light);
+            color: #065f46;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-dot.yellow {
+            background: var(--plain-yellow);
+        }
+
+        .status-dot.gray {
+            background: var(--plain-gray-400);
+        }
+
+        .status-dot.green {
+            background: var(--plain-green);
+        }
+
+        .channel-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            background: var(--plain-gray-100);
+            border-radius: 4px;
+            font-size: 10px;
+            color: var(--plain-gray-600);
+        }
+
+        /* Thread View */
+        .thread-view {
+            background: var(--plain-gray-50);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .thread-header {
+            padding: 16px 20px;
+            background: white;
+            border-bottom: 1px solid var(--plain-gray-200);
+            flex-shrink: 0;
+        }
+
+        .thread-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--plain-gray-900);
+            margin-bottom: 4px;
+        }
+
+        .thread-subtitle {
+            font-size: 12px;
+            color: var(--plain-gray-500);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timeline {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            min-height: 0;
+            max-height: calc(100vh - 48px - 57px - 73px);
+        }
+
+        .timeline-item {
+            margin-bottom: 16px;
+        }
+
+        .timeline-message {
+            background: white;
+            border-radius: 8px;
+            padding: 14px 16px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .timeline-message.customer-message {
+            border-left: 3px solid var(--plain-green);
+        }
+
+        .timeline-message.agent-message {
+            border-left: 3px solid var(--plain-blue);
+        }
+
+        .timeline-message-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .message-avatar.customer {
+            background: var(--plain-green);
+            color: white;
+        }
+
+        .message-avatar.agent {
+            background: var(--plain-blue);
+            color: white;
+        }
+
+        .message-sender {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--plain-gray-800);
+        }
+
+        .agent-badge {
+            background: var(--plain-blue-light);
+            color: #065f46;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--plain-gray-400);
+            margin-top: 2px;
+        }
+
+        .message-action-btn {
+            background: none;
+            border: none;
+            padding: 4px;
+            cursor: pointer;
+            color: var(--plain-gray-400);
+            border-radius: 4px;
+            opacity: 0;
+            transition: all 0.15s;
+        }
+
+        .timeline-message:hover .message-action-btn {
+            opacity: 1;
+        }
+
+        .message-action-btn:hover {
+            background: var(--plain-gray-100);
+            color: var(--plain-gray-600);
+        }
+
+        .message-bubble {
+            background: var(--plain-gray-50);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .message-content {
+            font-size: 13px;
+            color: var(--plain-gray-700);
+            line-height: 1.6;
+        }
+
+        .message-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+        }
+
+        .message-channel {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--plain-gray-500);
+        }
+
+        .message-status {
+            color: var(--plain-gray-400);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .message-status.sent {
+            color: var(--plain-green);
+        }
+
+        .message-status.sent::before {
+            content: '✓';
+        }
+
+        .timeline-event {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--plain-gray-100);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--plain-gray-600);
+        }
+
+        .timeline-event.linked {
+            background: var(--plain-blue-light);
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .timeline-event.linked:hover {
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+
+        .timeline-event.child-activity {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .timeline-event.child-activity:hover {
+            background: #fde68a;
+            border-color: #fcd34d;
+        }
+
+        .timeline-event svg {
+            flex-shrink: 0;
+        }
+
+        .linked-thread-summary {
+            background: var(--plain-blue-light);
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .linked-thread-summary:hover {
+            background: #dbeafe;
+            border-color: #93c5fd;
+        }
+
+        .linked-thread-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        .linked-thread-content {
+            font-size: 12px;
+            color: var(--plain-gray-600);
+            background: white;
+            padding: 10px 12px;
+            border-radius: 4px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            border-left: 1px solid var(--plain-gray-200);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--plain-gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--plain-gray-50);
+            border-radius: 6px;
+        }
+
+        .btn-duplicate {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--plain-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-duplicate:hover {
+            background: #2563eb;
+        }
+
+        .btn-duplicate:disabled {
+            background: var(--plain-gray-300);
+            cursor: not-allowed;
+        }
+
+        .duplicate-banner {
+            background: var(--plain-gray-100);
+            border: 1px solid var(--plain-gray-300);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 12px;
+            color: var(--plain-gray-600);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .duplicate-banner svg {
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .duplicate-banner a {
+            color: var(--plain-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .duplicate-banner a:hover {
+            text-decoration: underline;
+        }
+
+        /* Slack Panel */
+        .slack-panel {
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slack-header {
+            background: var(--slack-purple);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slack-logo {
+            width: 24px;
+            height: 24px;
+        }
+
+        .slack-header h2 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .slack-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .slack-channel-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--plain-gray-200);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .slack-channel-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--plain-gray-900);
+        }
+
+        .slack-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            max-height: calc(100vh - 48px - 48px - 48px - 139px);
+        }
+
+        .slack-message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.1s;
+        }
+
+        .slack-message:hover {
+            background: var(--plain-gray-50);
+        }
+
+        .slack-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            background: var(--slack-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .slack-avatar.agent {
+            background: var(--plain-blue);
+        }
+
+        .slack-message-content {
+            flex: 1;
+        }
+
+        .slack-message-header {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .slack-sender {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--plain-gray-900);
+        }
+
+        .slack-time {
+            font-size: 11px;
+            color: var(--plain-gray-400);
+        }
+
+        .slack-text {
+            font-size: 14px;
+            color: var(--plain-gray-700);
+            line-height: 1.5;
+        }
+
+        .slack-thread-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 6px 10px;
+            background: var(--plain-gray-100);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--plain-blue);
+            cursor: pointer;
+        }
+
+        .slack-thread-indicator:hover {
+            background: var(--plain-gray-200);
+        }
+
+        .slack-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            font-size: 12px;
+            color: var(--plain-gray-500);
+            font-weight: 600;
+        }
+
+        .slack-divider::before,
+        .slack-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--plain-gray-200);
+        }
+
+        .slack-actions {
+            padding: 16px 20px;
+            background: var(--plain-gray-50);
+            border-top: 1px solid var(--plain-gray-200);
+            flex-shrink: 0;
+        }
+
+        .slack-actions-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--plain-gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .slack-btn-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .slack-thread-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .slack-select-label {
+            font-size: 12px;
+            color: var(--plain-gray-600);
+            font-weight: 500;
+        }
+
+        .slack-select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--plain-gray-300);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--plain-gray-800);
+            background: white;
+            cursor: pointer;
+        }
+
+        .slack-select:focus {
+            outline: none;
+            border-color: var(--plain-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .slack-hint {
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: var(--plain-yellow-light);
+            border-radius: 6px;
+            font-size: 11px;
+            color: #92400e;
+            display: none;
+        }
+
+        .slack-hint.visible {
+            display: block;
+        }
+
+        .slack-btn {
+            padding: 10px 12px;
+            border: 1px solid var(--plain-gray-300);
+            border-radius: 6px;
+            background: white;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .slack-btn:hover {
+            background: var(--plain-gray-100);
+            border-color: var(--plain-gray-400);
+        }
+
+        .slack-btn.customer {
+            color: var(--slack-green);
+        }
+
+        .slack-btn.agent {
+            color: var(--plain-blue);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 420px;
+            max-width: 90vw;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            transform: scale(0.95);
+            transition: transform 0.2s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--plain-gray-200);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--plain-gray-900);
+            margin-bottom: 4px;
+        }
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: var(--plain-gray-500);
+        }
+
+        .modal-body {
+            padding: 20px 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--plain-gray-700);
+            margin-bottom: 6px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--plain-gray-300);
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--plain-gray-800);
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--plain-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--plain-gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--plain-gray-300);
+            color: var(--plain-gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--plain-gray-50);
+        }
+
+        .btn-primary {
+            background: var(--plain-blue);
+            border: 1px solid var(--plain-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        /* Instructions banner */
+        .instructions {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 14px 24px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .instructions strong {
+            font-weight: 600;
+        }
+
+        .instructions-icon {
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Empty state */
+        .empty-timeline {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--plain-gray-400);
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="instructions">
+        <div class="instructions-icon">
+            <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                <path
+                    d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" />
+            </svg>
+        </div>
+        <span><strong>Interactive Prototype:</strong> Select a thread in Plain, use "Mark as duplicate" to link threads,
+            then simulate Slack replies to see how child thread activity surfaces.</span>
+    </div>
+
+    <div class="container">
+        <!-- Plain Panel -->
+        <div class="plain-panel">
+            <div class="panel-header">
+                <div class="logo">P</div>
+                <h2>Plain (Prototype)</h2>
+            </div>
+            <div class="plain-content">
+                <!-- Queue -->
+                <div class="queue">
+                    <div class="queue-header">
+                        <span>Threads</span>
+                        <span class="queue-count" id="queue-count">2</span>
+                    </div>
+                    <div class="queue-list" id="queue-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Thread View -->
+                <div class="thread-view">
+                    <div class="thread-header" id="thread-header">
+                        <div class="thread-title" id="thread-title">Select a thread</div>
+                        <div class="thread-subtitle" id="thread-subtitle">
+                            <span class="channel-badge">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path
+                                        d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z" />
+                                    <path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+                                    <path
+                                        d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z" />
+                                    <path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z" />
+                                    <path
+                                        d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z" />
+                                    <path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z" />
+                                    <path
+                                        d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z" />
+                                    <path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z" />
+                                </svg>
+                                Slack
+                            </span>
+                        </div>
+                    </div>
+                    <div class="timeline" id="timeline">
+                        <div class="empty-timeline">Select a thread to view its timeline</div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="sidebar" id="sidebar">
+                    <div class="sidebar-section">
+                        <div class="sidebar-label">Status</div>
+                        <div class="sidebar-status" id="sidebar-status">
+                            <span class="status-dot yellow"></span>
+                            <span style="font-size: 13px; font-weight: 500;">Needs first response</span>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section" id="duplicate-section">
+                        <div class="sidebar-label">Actions</div>
+                        <button class="btn-duplicate" id="btn-mark-duplicate" disabled>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                            </svg>
+                            Mark as duplicate
+                        </button>
+                    </div>
+
+                    <div id="duplicate-banner-container" style="display: none;">
+                        <!-- Shows when viewing a child thread -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slack Panel -->
+        <div class="slack-panel">
+            <div class="slack-header">
+                <svg class="slack-logo" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" />
+                </svg>
+                <h2>Slack (Simulated)</h2>
+            </div>
+            <div class="slack-content">
+                <div class="slack-channel-header">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                    </svg>
+                    <span class="slack-channel-name">acme-support</span>
+                </div>
+                <div class="slack-messages" id="slack-messages">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="slack-actions">
+                    <div class="slack-actions-label">Simulate messages</div>
+                    <div class="slack-thread-selector">
+                        <label class="slack-select-label">Reply to:</label>
+                        <select class="slack-select" id="reply-thread-select">
+                            <option value="1">Thread 1: Can't access billing portal</option>
+                            <option value="2">Thread 2: Billing page not loading</option>
+                        </select>
+                    </div>
+                    <div class="slack-btn-row">
+                        <button class="slack-btn customer"
+                            onclick="addSlackReply(parseInt(document.getElementById('reply-thread-select').value), 'customer')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            Customer reply
+                        </button>
+                        <button class="slack-btn agent"
+                            onclick="addSlackReply(parseInt(document.getElementById('reply-thread-select').value), 'agent')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                                <path d="M2 17l10 5 10-5" />
+                                <path d="M2 12l10 5 10-5" />
+                            </svg>
+                            Agent reply
+                        </button>
+                    </div>
+                    <div class="slack-hint" id="slack-hint"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Mark as duplicate</div>
+                <div class="modal-subtitle">Link this thread to an existing parent thread</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Select parent thread</label>
+                    <select class="form-select" id="parent-select">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div
+                    style="background: var(--plain-blue-light); border-radius: 6px; padding: 12px; font-size: 12px; color: #1e40af;">
+                    <strong>What happens:</strong>
+                    <ul style="margin: 8px 0 0 16px; line-height: 1.6;">
+                        <li>This thread will be set to "Ignored" status</li>
+                        <li>A summary will be added to the parent thread</li>
+                        <li>New messages here will notify the parent thread</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmDuplicate()">Mark as duplicate</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        const state = {
+            threads: [
+                {
+                    id: 1,
+                    title: "Can't access billing portal",
+                    preview: "Hi, I'm having trouble accessing the billing section...",
+                    status: 'needs-response',
+                    customer: 'Sarah Chen',
+                    customerInitials: 'SC',
+                    isChild: false,
+                    parentId: null,
+                    timeline: [
+                        { type: 'message', sender: 'customer', content: "Hi, I'm having trouble accessing the billing portal. When I click on it, I just get a blank page. Can you help?", time: '10:32 AM' }
+                    ],
+                    slackReplies: []
+                },
+                {
+                    id: 2,
+                    title: "Billing page not loading",
+                    preview: "The billing page shows a white screen when I try to open it...",
+                    status: 'needs-response',
+                    customer: 'Sarah Chen',
+                    customerInitials: 'SC',
+                    isChild: false,
+                    parentId: null,
+                    timeline: [
+                        { type: 'message', sender: 'customer', content: "The billing page shows a white screen when I try to open it. I've tried refreshing but it's still not working. This is urgent as I need to update our payment method.", time: '10:45 AM' }
+                    ],
+                    slackReplies: []
+                }
+            ],
+            selectedThreadId: null
+        };
+
+        // Customer messages for faker
+        const customerMessages = [
+            "Any update on this?",
+            "Hello? Is anyone looking at this?",
+            "This is still happening, please help!",
+            "I tried what you suggested but it didn't work.",
+            "Thanks, but I'm still seeing the same issue.",
+            "Can you escalate this? It's been a while now.",
+            "Just checking in on this ticket.",
+            "My colleague is also experiencing this now.",
+        ];
+
+        const agentMessages = [
+            "Thanks for reaching out! I'm looking into this now.",
+            "I've identified the issue - working on a fix.",
+            "Could you try clearing your browser cache?",
+            "I've escalated this to our engineering team.",
+            "This should be resolved now. Can you check?",
+            "Let me know if you're still experiencing issues.",
+            "I've updated your account permissions.",
+        ];
+
+        function getRandomMessage(type) {
+            const messages = type === 'customer' ? customerMessages : agentMessages;
+            return messages[Math.floor(Math.random() * messages.length)];
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        }
+
+        function renderQueue() {
+            const queueList = document.getElementById('queue-list');
+            const visibleThreads = state.threads.filter(t => t.status !== 'ignored');
+            document.getElementById('queue-count').textContent = visibleThreads.length;
+
+            queueList.innerHTML = state.threads.map(thread => `
+                <div class="queue-item ${state.selectedThreadId === thread.id ? 'selected' : ''} ${thread.status === 'ignored' ? 'ignored' : ''}" onclick="selectThread(${thread.id})">
+                    <div class="queue-item-header">
+                        <div class="queue-avatar">${thread.customerInitials}</div>
+                        <div class="queue-title">${thread.title}</div>
+                    </div>
+                    <div class="queue-preview">${thread.preview}</div>
+                    <div class="queue-meta">
+                        <span class="status-badge ${thread.status === 'needs-response' ? 'needs-response' : thread.status === 'ignored' ? 'ignored' : 'done'}">
+                            <span class="status-dot ${thread.status === 'needs-response' ? 'yellow' : thread.status === 'ignored' ? 'gray' : 'green'}"></span>
+                            ${thread.status === 'needs-response' ? 'Needs first response' : thread.status === 'ignored' ? 'Ignored' : 'Done'}
+                        </span>
+                        <span class="queue-id">T-${1000 + thread.id}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTimeline(thread) {
+            const timeline = document.getElementById('timeline');
+
+            if (!thread) {
+                timeline.innerHTML = '<div class="empty-timeline">Select a thread to view its timeline</div>';
+                return;
+            }
+
+            timeline.innerHTML = thread.timeline.map(item => {
+                if (item.type === 'message') {
+                    const isCustomer = item.sender === 'customer';
+                    return `
+                        <div class="timeline-item">
+                            <div class="timeline-message ${isCustomer ? 'customer-message' : 'agent-message'}">
+                                <div class="timeline-message-header">
+                                    <div class="message-avatar ${item.sender}">${isCustomer ? thread.customerInitials : 'AG'}</div>
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span class="message-sender">${isCustomer ? thread.customer : 'Support Agent'}</span>
+                                            ${!isCustomer ? '<span class="agent-badge">Agent</span>' : ''}
+                                        </div>
+                                        <div class="message-time">${item.time} via Slack</div>
+                                    </div>
+                                    <button class="message-action-btn" title="Show message">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="message-bubble">
+                                    <div class="message-content">${item.content}</div>
+                                </div>
+                                <div class="message-meta">
+                                    <span class="message-channel">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                                        </svg>
+                                        #acme-support
+                                    </span>
+                                    ${isCustomer ? '<span class="message-status"></span>' : '<span class="message-status sent">Sent</span>'}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (item.type === 'linked') {
+                    return `
+                        <div class="timeline-item">
+                            <div class="timeline-event linked" onclick="selectThread(${item.parentId})" title="Click to view parent thread">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                                </svg>
+                                <span>${item.content}</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (item.type === 'linked-summary') {
+                    const childThread = state.threads.find(t => t.id === item.childId);
+                    return `
+                        <div class="timeline-item">
+                            <div class="linked-thread-summary" onclick="selectThread(${item.childId})" title="Click to view linked thread">
+                                <div class="linked-thread-header">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                                    </svg>
+                                    Linked thread: T-${1000 + item.childId} "${childThread?.title}"
+                                </div>
+                                <div class="linked-thread-content">
+                                    <strong>Summary:</strong> ${item.summary}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (item.type === 'child-activity') {
+                    return `
+                        <div class="timeline-item">
+                            <div class="timeline-event child-activity" onclick="selectThread(${item.childId})" title="Click to view linked thread">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                </svg>
+                                <span><strong>New activity on linked thread T-${1000 + item.childId}:</strong> ${item.content}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            // Scroll to bottom
+            timeline.scrollTop = timeline.scrollHeight;
+        }
+
+        function renderSidebar(thread) {
+            const statusEl = document.getElementById('sidebar-status');
+            const duplicateSection = document.getElementById('duplicate-section');
+            const bannerContainer = document.getElementById('duplicate-banner-container');
+            const btn = document.getElementById('btn-mark-duplicate');
+
+            if (!thread) {
+                statusEl.innerHTML = `
+                    <span class="status-dot gray"></span>
+                    <span style="font-size: 13px; font-weight: 500; color: var(--plain-gray-400);">No thread selected</span>
+                `;
+                btn.disabled = true;
+                bannerContainer.style.display = 'none';
+                duplicateSection.style.display = 'block';
+                return;
+            }
+
+            // Update status display
+            let statusHtml = '';
+            if (thread.status === 'needs-response') {
+                statusHtml = `
+                    <span class="status-dot yellow"></span>
+                    <span style="font-size: 13px; font-weight: 500;">Needs first response</span>
+                `;
+            } else if (thread.status === 'ignored') {
+                statusHtml = `
+                    <span class="status-dot gray"></span>
+                    <span style="font-size: 13px; font-weight: 500; color: var(--plain-gray-500);">Ignored</span>
+                `;
+            } else {
+                statusHtml = `
+                    <span class="status-dot green"></span>
+                    <span style="font-size: 13px; font-weight: 500; color: var(--plain-green);">Done</span>
+                `;
+            }
+            statusEl.innerHTML = statusHtml;
+
+            // Show/hide duplicate button vs banner
+            if (thread.isChild) {
+                duplicateSection.style.display = 'none';
+                const parent = state.threads.find(t => t.id === thread.parentId);
+                bannerContainer.style.display = 'block';
+                bannerContainer.innerHTML = `
+                    <div class="sidebar-section">
+                        <div class="sidebar-label">Duplicate of</div>
+                        <div class="duplicate-banner">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                            <div>
+                                <div style="margin-bottom: 4px;">This thread is marked as a duplicate of:</div>
+                                <a href="#" onclick="selectThread(${thread.parentId}); return false;">T-${1000 + thread.parentId}: ${parent?.title}</a>
+                                <div style="margin-top: 8px; color: var(--plain-gray-500);">New messages will notify the parent thread.</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                duplicateSection.style.display = 'block';
+                bannerContainer.style.display = 'none';
+                btn.disabled = false;
+            }
+        }
+
+        function renderSlackMessages() {
+            const container = document.getElementById('slack-messages');
+
+            let html = '';
+
+            // Thread 1
+            const thread1 = state.threads.find(t => t.id === 1);
+            html += `
+                <div class="slack-message">
+                    <div class="slack-avatar">${thread1.customerInitials}</div>
+                    <div class="slack-message-content">
+                        <div class="slack-message-header">
+                            <span class="slack-sender">${thread1.customer}</span>
+                            <span class="slack-time">10:32 AM</span>
+                        </div>
+                        <div class="slack-text">${thread1.timeline[0].content}</div>
+                        ${thread1.slackReplies.length > 0 ? `
+                            <div class="slack-thread-indicator">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                                ${thread1.slackReplies.length} ${thread1.slackReplies.length === 1 ? 'reply' : 'replies'}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            // Show thread 1 replies inline if any
+            thread1.slackReplies.forEach(reply => {
+                html += `
+                    <div class="slack-message" style="margin-left: 48px; border-left: 2px solid var(--plain-gray-200); padding-left: 12px;">
+                        <div class="slack-avatar ${reply.sender === 'agent' ? 'agent' : ''}">${reply.sender === 'customer' ? thread1.customerInitials : 'AG'}</div>
+                        <div class="slack-message-content">
+                            <div class="slack-message-header">
+                                <span class="slack-sender">${reply.sender === 'customer' ? thread1.customer : 'Support Agent'}</span>
+                                <span class="slack-time">${reply.time}</span>
+                            </div>
+                            <div class="slack-text">${reply.content}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Divider
+            html += '<div class="slack-divider">Later</div>';
+
+            // Thread 2
+            const thread2 = state.threads.find(t => t.id === 2);
+            html += `
+                <div class="slack-message">
+                    <div class="slack-avatar">${thread2.customerInitials}</div>
+                    <div class="slack-message-content">
+                        <div class="slack-message-header">
+                            <span class="slack-sender">${thread2.customer}</span>
+                            <span class="slack-time">10:45 AM</span>
+                        </div>
+                        <div class="slack-text">${thread2.timeline[0].content}</div>
+                        ${thread2.slackReplies.length > 0 ? `
+                            <div class="slack-thread-indicator">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                                ${thread2.slackReplies.length} ${thread2.slackReplies.length === 1 ? 'reply' : 'replies'}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            // Show thread 2 replies inline if any
+            thread2.slackReplies.forEach(reply => {
+                html += `
+                    <div class="slack-message" style="margin-left: 48px; border-left: 2px solid var(--plain-gray-200); padding-left: 12px;">
+                        <div class="slack-avatar ${reply.sender === 'agent' ? 'agent' : ''}">${reply.sender === 'customer' ? thread2.customerInitials : 'AG'}</div>
+                        <div class="slack-message-content">
+                            <div class="slack-message-header">
+                                <span class="slack-sender">${reply.sender === 'customer' ? thread2.customer : 'Support Agent'}</span>
+                                <span class="slack-time">${reply.time}</span>
+                            </div>
+                            <div class="slack-text">${reply.content}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function selectThread(id) {
+            state.selectedThreadId = id;
+            const thread = state.threads.find(t => t.id === id);
+
+            document.getElementById('thread-title').textContent = thread.title;
+            document.getElementById('thread-subtitle').innerHTML = `
+                <span class="channel-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/>
+                        <path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                    </svg>
+                    Slack
+                </span>
+                <span style="color: var(--plain-gray-400);">•</span>
+                <span>T-${1000 + thread.id}</span>
+                <span style="color: var(--plain-gray-400);">•</span>
+                <span>${thread.customer}</span>
+            `;
+
+            renderQueue();
+            renderTimeline(thread);
+            renderSidebar(thread);
+        }
+
+        function openModal() {
+            const thread = state.threads.find(t => t.id === state.selectedThreadId);
+            if (!thread || thread.isChild) return;
+
+            const otherThreads = state.threads.filter(t => t.id !== state.selectedThreadId && !t.isChild);
+            const select = document.getElementById('parent-select');
+
+            select.innerHTML = otherThreads.map(t => `
+                <option value="${t.id}">T-${1000 + t.id}: ${t.title}</option>
+            `).join('');
+
+            document.getElementById('modal-overlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('active');
+        }
+
+        function confirmDuplicate() {
+            const parentId = parseInt(document.getElementById('parent-select').value);
+            const childThread = state.threads.find(t => t.id === state.selectedThreadId);
+            const parentThread = state.threads.find(t => t.id === parentId);
+
+            if (!childThread || !parentThread) return;
+
+            // Update child thread
+            childThread.isChild = true;
+            childThread.parentId = parentId;
+            childThread.status = 'ignored';
+            childThread.timeline.push({
+                type: 'linked',
+                content: `Marked as duplicate of T-${1000 + parentId}: "${parentThread.title}"`,
+                parentId: parentId,
+                time: getCurrentTime()
+            });
+
+            // Add summary to parent
+            const firstMessage = childThread.timeline.find(t => t.type === 'message');
+            parentThread.timeline.push({
+                type: 'linked-summary',
+                childId: childThread.id,
+                summary: firstMessage ? firstMessage.content.substring(0, 100) + (firstMessage.content.length > 100 ? '...' : '') : 'No message content',
+                time: getCurrentTime()
+            });
+
+            closeModal();
+            renderQueue();
+            renderTimeline(childThread);
+            renderSidebar(childThread);
+            renderSlackMessages();
+        }
+
+        function addSlackReply(threadId, senderType) {
+            const thread = state.threads.find(t => t.id === threadId);
+            if (!thread) return;
+
+            const message = getRandomMessage(senderType);
+            const time = getCurrentTime();
+
+            // Add to Slack replies
+            thread.slackReplies.push({
+                sender: senderType,
+                content: message,
+                time: time
+            });
+
+            // Add to thread timeline
+            thread.timeline.push({
+                type: 'message',
+                sender: senderType,
+                content: message,
+                time: time
+            });
+
+            // If this is a child thread and a customer replied, add notification to parent
+            const hint = document.getElementById('slack-hint');
+            if (thread.isChild && senderType === 'customer') {
+                const parent = state.threads.find(t => t.id === thread.parentId);
+                if (parent) {
+                    parent.timeline.push({
+                        type: 'child-activity',
+                        childId: thread.id,
+                        content: `Customer replied: "${message}"`,
+                        time: time
+                    });
+                    // Move parent back to needs response
+                    parent.status = 'needs-response';
+
+                    // If parent is currently selected, re-render its timeline
+                    if (state.selectedThreadId === parent.id) {
+                        renderTimeline(parent);
+                        renderSidebar(parent);
+                    }
+
+                    // Show hint
+                    hint.innerHTML = '💡 <strong>Notice:</strong> This reply was on a child thread. The parent thread (T-1001) has been notified and moved back to "Needs first response".';
+                    hint.classList.add('visible');
+                }
+            } else {
+                hint.classList.remove('visible');
+            }
+
+            // If agent replied to parent, mark as done
+            if (senderType === 'agent' && !thread.isChild) {
+                thread.status = 'done';
+            }
+
+            renderQueue();
+            if (state.selectedThreadId === threadId) {
+                renderTimeline(thread);
+                renderSidebar(thread);
+            }
+            renderSlackMessages();
+        }
+
+        // Event listeners
+        document.getElementById('btn-mark-duplicate').addEventListener('click', openModal);
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+
+        // Initial render
+        renderQueue();
+        renderSlackMessages();
+        selectThread(1);
+    </script>
+</body>
+
+</html>
